@@ -1,0 +1,45 @@
+flowchart TD
+    A[run_dews.sh] --> B{Virtual env active?}
+    B -- No --> C[Activate .venv]
+    B -- Yes --> D{stacked_multichannel.tif exists?}
+    C --> D
+
+    D -- No --> E[setup_dews_data.py]
+    E --> E1[Ensure Aspect/Distance_to_Road]
+    E1 --> E2[Copy + Reproject vectors to EPSG:32646]
+    E2 --> E3[Resolve Elevation/Slope/Aspect/LULC/Distance rasters]
+    E3 --> E4[Stack rasters -> stacked_multichannel.tif]
+    D -- Yes --> F[data_pipeline.py]
+    E4 --> F
+
+    F --> F1[Load Training layer points]
+    F1 --> F2[Stratified spatial negatives 1:2]
+    F2 --> F3[Sample 5-band stacked raster]
+    F3 --> F4[Fetch rainfall arrays 24h/72h/15d]
+    F4 --> F5[Save training_matrix.geoparquet]
+
+    F5 --> G[ml_hazard_engine.py]
+    G --> G1[Train RandomForest + XGBoost]
+    G1 --> G2[Spatial K-Fold CV]
+    G2 --> G3[ROC curves]
+    G3 --> G4[SHAP summary for XGBoost]
+
+    G4 --> H[streamlit run app.py]
+    H --> H1[Live Layer: rainfall arrays + monsoon simulation]
+    H1 --> H2[4-level risk: Safe/Watch/Alert/Red Alert]
+    H2 --> H3[Folium map: habitation + road styling]
+    H3 --> H4[Export red-alert priority list]
+
+    I[climate_regression_pipeline.py] --> I1[Load Climate_Score.csv]
+    I1 --> I2[Train RFRegressor + XGBRegressor]
+    I2 --> I3[RandomizedSearchCV]
+    I3 --> I4[Residual diagnostics]
+    I4 --> I5[SHAP global + local explainability]
+    I5 --> I6[Reports + plots to derived_outputs]
+
+    J[network_analysis.py] --> J1[Build stressed road graph]
+    J1 --> J2[Exponential CRAI degradation]
+    J2 --> J3[Edge vulnerability + cut-edge isolation]
+
+    H4 -. consumes roads/vulnerability context .-> J3
+    H4 -. consumes hazard outputs .-> G4

@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+extraction_bundle/
+support_files/
+tmp_custom*/
+.playwright-mcp/
+.DS_Store
+.streamlit/secrets.toml

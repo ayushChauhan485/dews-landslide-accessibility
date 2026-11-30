@@ -1,0 +1,15 @@
+geopandas
+rasterio
+requests
+numpy
+pandas
+scikit-learn
+xgboost
+networkx
+matplotlib
+folium
+streamlit
+streamlit-folium
+shap
+pyarrow
+scipy
